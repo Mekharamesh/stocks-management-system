@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Billing - StockFlow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<style>
+    .bill-card {
+    background: white;
+    width: 450px;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.bill-card label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.bill-card select,
+.bill-card input {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+.bill-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 20px;
+}
+
+.bill-table th {
+    background: #0b3b42;
+    color: white;
+    padding: 12px;
+}
+
+.bill-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+.btn-save {
+    background: #0b3b42;
+    color: white;
+    padding: 14px 25px;
+    border: none;
+    border-radius: 10px;
+    margin-top: 20px;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+#grandTotalText {
+    margin-top: 20px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+</style>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>StockFlow</h2>
+        <ul>
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="addproduct.html">Add Product</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="stock.html">Stock In/Out</a></li>
+            <li class="active"><a href="billing.html">Billing</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="logout.html">Logout</a></li>
+            <!-- <li><button class="theme-btn" onclick="toggleTheme()">🌙 Dark Mode</button></li> -->
+        </ul>
+    </div>
+
+    <!-- Main content -->
+    <div class="main">
+        <h1>Billing</h1>
+
+        <div class="bill-card">
+
+            <label>Select Product</label>
+            <select id="billProduct"></select>
+
+            <label>Price (₹)</label>
+            <input type="text" id="billPrice" readonly>
+
+            <label>Quantity</label>
+            <input type="number" id="billQty" placeholder="Enter quantity">
+
+            <label>Total (₹)</label>
+            <input type="text" id="billTotal" readonly>
+
+            <button onclick="addToBill()" class="btn">Add to Bill</button>
+        </div>
+
+        <h2>Bill Summary</h2>
+
+        <table class="bill-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price (₹)</th>
+                    <th>Qty</th>
+                    <th>Total (₹)</th>
+                </tr>
+            </thead>
+            <tbody id="billList"></tbody>
+        </table>
+
+        <h2 id="grandTotalText">Grand Total: ₹0</h2>
+
+        <button onclick="saveBill()" class="btn-save">Save Bill</button>
+
+    </div>
+
+    <script>
+        let products = JSON.parse(localStorage.getItem("products")) || [];
+let billingList = [];
+let grandTotal = 0;
+
+function loadProducts() {
+    let select = document.getElementById("billProduct");
+    select.innerHTML = "";
+
+    products.forEach((p, index) => {
+        select.innerHTML += `<option value="${index}">${p.name}</option>`;
+    });
+
+    updatePrice();
+}
+
+function updatePrice() {
+    let index = document.getElementById("billProduct").value;
+    document.getElementById("billPrice").value = products[index].price;
+    updateTotal();
+}
+
+function updateTotal() {
+    let price = Number(document.getElementById("billPrice").value);
+    let qty = Number(document.getElementById("billQty").value);
+
+    document.getElementById("billTotal").value = price * qty;
+}
+
+document.getElementById("billProduct").addEventListener("change", updatePrice);
+document.getElementById("billQty").addEventListener("input", updateTotal);
+
+function addToBill() {
+    let index = document.getElementById("billProduct").value;
+    let qty = Number(document.getElementById("billQty").value);
+
+    if (qty <= 0) return alert("Enter valid quantity!");
+
+    let product = products[index];
+    let total = product.price * qty;
+
+    billingList.push({
+        name: product.name,
+        price: product.price,
+        qty: qty,
+        total: total
+    });
+
+    grandTotal += total;
+
+    loadBillTable();
+
+    document.getElementById("billQty").value = "";
+    document.getElementById("billTotal").value = "";
+}
+
+function loadBillTable() {
+    let list = document.getElementById("billList");
+    list.innerHTML = "";
+
+    billingList.forEach(item => {
+        list.innerHTML += `
+            <tr>
+                <td>${item.name}</td>
+                <td>₹${item.price}</td>
+                <td>${item.qty}</td>
+                <td>₹${item.total}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("grandTotalText").textContent =
+        "Grand Total: ₹" + grandTotal;
+}
+
+function saveBill() {
+    let history = JSON.parse(localStorage.getItem("billing")) || [];
+
+    history.push({
+        items: billingList,
+        total: grandTotal,
+        date: new Date().toLocaleString()
+    });
+
+    localStorage.setItem("billing", JSON.stringify(history));
+
+    alert("Bill Saved Successfully!");
+
+    billingList = [];
+    grandTotal = 0;
+    loadBillTable();
+}
+
+loadProducts();
+
+function toggleTheme() {
+    document.body.classList.toggle("dark-mode");
+
+    // Save mode
+    if (document.body.classList.contains("dark-mode")) {
+        localStorage.setItem("theme", "dark");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    } else {
+        localStorage.setItem("theme", "light");
+        document.querySelector(".theme-btn").textContent = "🌙 Dark Mode";
+    }
+}
+
+// Load saved theme
+window.onload = function() {
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    }
+};
+    </script>
+</body>
+</html>

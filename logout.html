@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Logout - StockFlow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<style>
+/* Logout Container */
+.logout-container {
+    margin-left: 260px;
+    padding: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 90vh;
+    position: relative;
+    z-index: 2;
+}
+
+/* Stylish card */
+.logout-card {
+    width: 420px;
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.10);
+    text-align: center;
+    animation: fadeIn 0.8s ease-in-out;
+}
+
+/* Profile image circle */
+.logout-card img {
+    width: 95px;
+    height: 95px;
+    border-radius: 50%;
+    margin-bottom: 15px;
+}
+
+/* Title */
+.logout-card h2 {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+/* Description */
+.logout-card p {
+    font-size: 16px;
+    margin-bottom: 25px;
+    opacity: 0.8;
+}
+
+/* Buttons */
+.logout-btn, .cancel-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.logout-btn {
+    background: #0b3b42;
+    color: white;
+}
+
+.logout-btn:hover {
+    background: #0f4f55;
+}
+
+.cancel-btn {
+    background: white;
+    border: 1px solid #0b3b42;
+    color: #0b3b42;
+}
+
+.cancel-btn:hover {
+    background: #0b3b42;
+    color: white;
+}
+.sidebar {
+    z-index: 5;
+}
+
+
+/* Fade in animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+</style>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>StockFlow</h2>
+        <ul>
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="addproduct.html">Add Product</a></li>
+            <li><a href="product.html">Products</a></li>
+            <li><a href="stock.html">Stock In/Out</a></li>
+            <li><a href="billing.html">Billing</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li class="active"><a href="logout.html">Logout</a></li>
+            <!-- <li><button class="theme-btn" onclick="toggleTheme()">🌙 Dark Mode</button></li> -->
+        </ul>
+    </div>
+
+    <!-- Logout Section -->
+    <div class="logout-container">
+        <div class="logout-card">
+
+            <img src="https://cdn-icons-png.flaticon.com/512/3177/3177440.png">
+
+            <h2>Ready to Logout?</h2>
+            <p>You are about to log out from <b>StockFlow</b>.  
+            Make sure all your work is saved.</p>
+
+            <button class="logout-btn" onclick="logoutNow()">Logout</button>
+            <button type="button" class="cancel-btn" onclick="goBack()">Cancel</button>
+        </div>
+    </div>
+
+<script>
+function logoutNow() {
+    // Optional: clear storage
+    // localStorage.clear();
+
+    alert("Logout Successful!");
+    window.location.href = "login.html";
+     // create login later
+}
+
+function goBack() {
+    window.location.href = "index.html";
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("dark-mode");
+
+    // Save mode
+    if (document.body.classList.contains("dark-mode")) {
+        localStorage.setItem("theme", "dark");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    } else {
+        localStorage.setItem("theme", "light");
+        document.querySelector(".theme-btn").textContent = "🌙 Dark Mode";
+    }
+}
+
+// Load saved theme
+window.onload = function() {
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    }
+};
+</script>
+
+</body>
+</html>

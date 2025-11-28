@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reports - StockFlow</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" type="text/css" href="style.css">
+
+<style>
+    * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ---------------- SIDEBAR ---------------- */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    background: #0b3b42;
+    color: white;
+    position: fixed;
+    padding: 20px;
+    top: 0;
+    left: 0;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar ul li {
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+.sidebar ul li a {
+    color: white;
+    text-decoration: none;
+    font-size: 17px;
+}
+
+.sidebar ul li.active,
+.sidebar ul li:hover {
+    background: #0f5560;
+}
+
+/* ---------------- MAIN CONTENT ---------------- */
+.main {
+    margin-left: 250px;
+    padding: 30px;
+}
+
+.page-title {
+    font-size: 32px;
+    margin-bottom: 25px;
+    color: #0b3b42;
+}
+
+/* ---------------- CARDS ---------------- */
+.card {
+    background-color: #fff;
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow-x: auto; /* Allow horizontal scroll if table is wide */
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 400px; /* optional, ensures table doesn't shrink too much */
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid #ccc;
+}
+
+h3 {
+    margin-top: 0;
+}
+
+/* Responsive for small screens */
+@media screen and (max-width: 600px) {
+    th, td {
+        padding: 8px;
+        font-size: 14px;
+    }
+}
+
+
+.empty {
+    text-align: center;
+    padding: 15px;
+    color: #777;
+}
+/* --------------------------------------------
+   FINAL WORKING MOBILE FIX (SIDEBAR COLLAPSE)
+---------------------------------------------*/
+@media (max-width: 480px) {
+
+    /* Sidebar becomes top bar */
+    .sidebar {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        width: 100% !important;
+        height: auto !important;
+        padding: 12px;
+        z-index: 999;
+    }
+
+    .sidebar ul {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .sidebar ul li {
+        background: #0f5560;
+        padding: 8px 12px;
+        margin: 0;
+        border-radius: 5px;
+    }
+
+    /* Main content pushes down */
+    .main {
+        margin-left: 0 !important;
+        margin-top: 120px !important;
+        width: 100% !important;
+        padding: 15px;
+    }
+
+    /* Cards full width */
+    .card {
+        width: 100% !important;
+    }
+
+    /* Prevent sideways scroll */
+    body, html {
+        overflow-x: hidden !important;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>StockFlow</h2>
+    <ul>
+        <li><a href="index.html">Dashboard</a></li>
+        <li><a href="addproduct.html">Add Product</a></li>
+        <li><a href="product.html">Products</a></li>
+        <li><a href="stock.html">Stock In/Out</a></li>
+        <li><a href="billing.html">Billing</a></li>
+        <li class="active"><a href="reports.html">Reports</a></li>
+        <li><a href="logout.html">Logout</a></li>
+        <!-- <li><button class="theme-btn" onclick="toggleTheme()">🌙 Dark Mode</button></li> -->
+    </ul>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+    <h1 class="page-title">📊 Reports</h1>
+
+    <!-- BILLING SUMMARY -->
+    <div class="card">
+        <h3>Billing Summary</h3>
+        <table id="billingTable">
+            <tr>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Total (₹)</th>
+            </tr>
+        </table>
+    </div>
+
+    <!-- LOW STOCK -->
+    <div class="card">
+        <h3>Low Stock Items (Below 5)</h3>
+        <table id="lowStockTable">
+            <tr>
+                <th>Name</th>
+                <th>Stock</th>
+            </tr>
+        </table>
+    </div>
+
+    <!-- OUT OF STOCK -->
+    <div class="card">
+        <h3>Out of Stock Items</h3>
+        <table id="outStockTable">
+            <tr>
+                <th>Name</th>
+                <th>Status</th>
+            </tr>
+        </table>
+    </div>
+
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [];
+let billing = JSON.parse(localStorage.getItem("billing")) || [];
+
+// Billing Table
+let billingTable = document.getElementById("billingTable");
+if (billing.length === 0) {
+    billingTable.innerHTML += `<tr><td class="empty" colspan="4">No billing records</td></tr>`;
+} else {
+    billing.forEach(b => {
+        billingTable.innerHTML += `
+        <tr>
+            <td>${b.date}</td>
+            <td>${b.product}</td>
+            <td>${b.qty}</td>
+            <td>₹${b.total}</td>
+        </tr>`;
+    });
+}
+
+// Low Stock
+let lowStock = products.filter(p => p.stock < 5 && p.stock > 0);
+let lowStockTable = document.getElementById("lowStockTable");
+
+if (lowStock.length === 0) {
+    lowStockTable.innerHTML += `<tr><td class="empty" colspan="2">No low stock items</td></tr>`;
+} else {
+    lowStock.forEach(p => {
+        lowStockTable.innerHTML += `
+        <tr>
+            <td>${p.name}</td>
+            <td>${p.stock}</td>
+        </tr>`;
+    });
+}
+
+// Out of Stock
+let outStock = products.filter(p => p.stock == 0);
+let outStockTable = document.getElementById("outStockTable");
+
+if (outStock.length === 0) {
+    outStockTable.innerHTML += `<tr><td class="empty" colspan="2">No out of stock items</td></tr>`;
+} else {
+    outStock.forEach(p => {
+        outStockTable.innerHTML += `
+        <tr>
+            <td>${p.name}</td>
+            <td>Out of Stock</td>
+        </tr>`;
+    });
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("dark-mode");
+
+    // Save mode
+    if (document.body.classList.contains("dark-mode")) {
+        localStorage.setItem("theme", "dark");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    } else {
+        localStorage.setItem("theme", "light");
+        document.querySelector(".theme-btn").textContent = "🌙 Dark Mode";
+    }
+}
+
+// Load saved theme
+window.onload = function() {
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    }
+};
+</script>
+
+</body>
+</html>

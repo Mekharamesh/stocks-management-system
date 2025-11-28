@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Products</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+
+<style>
+/* -------- Reset -------- */
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* -------- Sidebar -------- */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    background: #0b3b42;
+    color: white;
+    position: fixed;
+    padding: 20px;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.sidebar ul {
+    list-style: none;
+}
+
+.sidebar ul li {
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+.sidebar ul li a {
+    color: white;
+    text-decoration: none;
+    font-size: 17px;
+}
+
+.sidebar ul li.active,
+.sidebar ul li:hover {
+    background: #0f5560;
+}
+
+/* -------- Main -------- */
+/* Main content scrollable horizontally if table is too wide */
+.main-content {
+    overflow-x: auto;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px; /* optional: ensures table doesn’t shrink too much */
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: left;
+}
+
+/* Mobile: make table scrollable */
+@media screen and (max-width: 600px) {
+    table {
+        display: block;
+        width: 100%;
+        overflow-x: auto; /* horizontal scroll */
+        min-width: unset;  /* remove min-width on small screens */
+    }
+}
+
+
+@media (max-width: 480px) {
+
+    /* Sidebar collapses */
+    .sidebar {
+        position: absolute;
+        width: 100%;
+        height: auto;
+        display: flex;
+        justify-content: center;
+        padding: 10px;
+    }
+
+    .sidebar ul {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+    }
+
+    /* Main content scrollable horizontally if table is too wide */
+.main-content {
+    overflow-x: auto;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px; /* optional: ensures table doesn’t shrink too much */
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: left;
+}
+
+/* Mobile: make table scrollable */
+@media screen and (max-width: 600px) {
+    table {
+        display: block;
+        width: 100%;
+        overflow-x: auto; /* horizontal scroll */
+        min-width: unset;  /* remove min-width on small screens */
+    }
+}
+.sidebar ul li {
+        margin: 0;
+        padding: 8px;
+        background: #0f5560;
+    }
+
+    .main {
+        margin-left: 0;
+        margin-top: 80px;
+        padding: 15px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    table img {
+        width: 35px;
+        height: 35px;
+    }
+}
+
+/* Button */
+.toggle-btn {
+    padding: 10px 20px;
+    background: #0b3b42;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.toggle-btn:hover {
+    background: #0f5560;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ---------------- Sidebar ---------------- -->
+<div class="sidebar">
+    <h2>StockFlow</h2>
+    <ul>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li class="active"><a href="products.html">Products</a></li>
+        <li><a href="billing.html">Billing</a></li>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="logout.html">Logout</a></li>
+    </ul>
+</div>
+
+<!-- ---------------- Main Content ---------------- -->
+<div class="main">
+    <h1>Product List</h1>
+
+    <button class="toggle-btn" onclick="toggleDark()">Toggle Dark Mode</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Product</th>
+                <th>Stock</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+        <tbody id="productTableBody"></tbody>
+    </table>
+</div>
+
+<!-- ---------------- Script ---------------- -->
+<script>
+/* === Auto Loaded Cosmetic Products === */
+
+const products = [
+    { id: 1, name: "Lakme Compact Powder", stock: 40, price: 180 },
+    { id: 2, name: "Maybelline Mascara", stock: 25, price: 320 },
+    { id: 3, name: "MAC Lipstick", stock: 15, price: 1500 },
+    { id: 4, name: "Huda Beauty Foundation", stock: 18, price: 2100 },
+    { id: 5, name: "Sugar Eyeliner", stock: 35, price: 299 },
+    { id: 6, name: "Swiss Beauty Primer", stock: 22, price: 399 },
+    { id: 7, name: "Blue Heaven Blush", stock: 30, price: 150 },
+    { id: 8, name: "Nykaa Nail Polish", stock: 50, price: 120 },
+    { id: 9, name: "Mamaearth Face Cream", stock: 28, price: 349 },
+    { id: 10, name: "Ponds BB Cream", stock: 45, price: 299 }
+];
+
+window.onload = () => {
+    loadProducts();
+    loadDarkMode();
+};
+
+/* === Load products into the table === */
+function loadProducts() {
+    const tableBody = document.getElementById("productTableBody");
+
+    products.forEach(p => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.stock}</td>
+            <td>₹${p.price}</td>
+        `;
+
+        tableBody.appendChild(row);
+    });
+}
+
+/* === Dark Mode Toggle === */
+function toggleDark() {
+    document.body.classList.toggle("dark");
+
+    if (document.body.classList.contains("dark")) {
+        localStorage.setItem("mode", "dark");
+    } else {
+        localStorage.setItem("mode", "light");
+    }
+}
+
+/* === Remember Mode === */
+function loadDarkMode() {
+    const mode = localStorage.getItem("mode");
+
+    if (mode === "dark") {
+        document.body.classList.add("dark");
+    }
+}
+</script>
+
+</body>
+</html>

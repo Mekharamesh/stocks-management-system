@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - StockFlow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>StockFlow</h2>
+        <ul>
+            <li class="active"><a href="index.html">Dashboard</a></li>
+            <li><a href="addproduct.html">Add Product</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="stock.html">Stock In/Out</a></li>
+            <li><a href="billing.html">Billing</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="logout.html">Logout</a></li>
+            <!-- <li><button class="theme-btn" onclick="toggleTheme()">🌙 Dark Mode</button></li> -->
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <h1>Dashboard</h1>
+
+        <div class="cards">
+
+            <div class="card">
+                <h2 id="totalProducts">0</h2>
+                <p>Total Products</p>
+            </div>
+
+            <div class="card">
+                <h2 id="totalStock">0</h2>
+                <p>Total Stock</p>
+            </div>
+
+            <div class="card">
+                <h2 id="totalCategories">0</h2>
+                <p>Categories</p>
+            </div>
+
+            <div class="card">
+                <h2 id="lowStock">0</h2>
+                <p>Low Stock Items</p>
+            </div>
+
+            <div class="card">
+                <h2 id="outStock">0</h2>
+                <p>Out of Stock</p>
+            </div>
+
+            <div class="card">
+                <h2 id="totalSales">₹0</h2>
+                <p>Total Sales</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let products = JSON.parse(localStorage.getItem("products")) || [];
+let billing = JSON.parse(localStorage.getItem("billing")) || [];
+
+// Total products
+document.getElementById("totalProducts").textContent = products.length;
+
+// Total stock
+let totalStock = products.reduce((sum, p) => sum + Number(p.stock), 0);
+document.getElementById("totalStock").textContent = totalStock;
+
+// Total sales
+let totalSales = billing.reduce((sum, b) => sum + Number(b.total), 0);
+document.getElementById("totalSales").textContent = "₹" + totalSales;
+
+// Low stock (< 5)
+let lowStock = products.filter(p => p.stock < 5 && p.stock > 0).length;
+document.getElementById("lowStock").textContent = lowStock;
+
+// Out of stock
+let outStock = products.filter(p => p.stock == 0).length;
+document.getElementById("outStock").textContent = outStock;
+
+// Unique categories
+let categories = [...new Set(products.map(p => p.category.toLowerCase()))];
+document.getElementById("totalCategories").textContent = categories.length;
+
+function toggleTheme() {
+    document.body.classList.toggle("dark-mode");
+
+    // Save mode
+    if (document.body.classList.contains("dark-mode")) {
+        localStorage.setItem("theme", "dark");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    } else {
+        localStorage.setItem("theme", "light");
+        document.querySelector(".theme-btn").textContent = "🌙 Dark Mode";
+    }
+}
+
+// Load saved theme
+window.onload = function() {
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    }
+};
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Product - StockFlow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<style>
+    .add-form {
+    background: white;
+    padding: 25px;
+    width: 450px;
+    border-radius: 10px;
+    margin-top: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.add-form label {
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.add-form input {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+.btn {
+    background: #0b3b42;
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 17px;
+}
+
+.btn:hover {
+    background: #0f5560;
+}
+
+</style>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>StockFlow</h2>
+        <ul>
+            <li><a href="index.html">Dashboard</a></li>
+            <li class="active"><a href="addproduct.html">Add Product</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li><a href="stock.html">Stock In/Out</a></li>
+            <li><a href="billing.html">Billing</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="logout.html">Logout</a></li>
+            <!-- <li><button class="theme-btn" onclick="toggleTheme()">🌙 Dark Mode</button></li> -->
+        </ul>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <h1>Add Product</h1>
+
+        <form class="add-form" onsubmit="saveProduct(event)">
+
+            <label>Product Name</label>
+            <input type="text" id="pname" required>
+
+            <label>Category</label>
+            <input type="text" id="pcategory" required>
+
+            <label>Price (₹)</label>
+            <input type="number" id="pprice" required>
+
+            <label>Stock</label>
+            <input type="number" id="pstock" required>
+
+            <label>Product Image</label>
+            <input type="file" id="pimage" accept="image/*" required>
+
+            <button type="submit" class="btn">Add Product</button>
+
+        </form>
+
+    </div>
+
+    <script>
+        function saveProduct(e) {
+    e.preventDefault();
+
+    let name = document.getElementById("pname").value;
+    let category = document.getElementById("pcategory").value;
+    let price = document.getElementById("pprice").value;
+    let stock = document.getElementById("pstock").value;
+    let imageFile = document.getElementById("pimage").files[0];
+
+    let reader = new FileReader();
+
+    reader.onload = function() {
+
+        let products = JSON.parse(localStorage.getItem("products")) || [];
+
+        let data = {
+            name: name,
+            category: category,
+            price: price,
+            stock: stock,
+            image: reader.result
+        };
+
+        products.push(data);
+        localStorage.setItem("products", JSON.stringify(products));
+
+        alert("Product Added Successfully!");
+
+        document.querySelector(".add-form").reset();
+    };
+
+    reader.readAsDataURL(imageFile);
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("dark-mode");
+
+    // Save mode
+    if (document.body.classList.contains("dark-mode")) {
+        localStorage.setItem("theme", "dark");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    } else {
+        localStorage.setItem("theme", "light");
+        document.querySelector(".theme-btn").textContent = "🌙 Dark Mode";
+    }
+}
+
+// Load saved theme
+window.onload = function() {
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    }
+};
+    </script>
+
+</body>
+</html>

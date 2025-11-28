@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock In / Out - StockFlow</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<style>
+    .stock-card {
+    background: white;
+    padding: 25px;
+    width: 450px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+}
+
+.stock-card label {
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.stock-card select,
+.stock-card input {
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+}
+
+.btn-row {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-red {
+    background: #d9534f;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-red:hover {
+    background: #b44441;
+}
+
+/* Stock table */
+.stock-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.stock-table th {
+    background: #0b3b42;
+    color: white;
+    padding: 12px;
+}
+
+.stock-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+</style>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>StockFlow</h2>
+        <ul>
+            <li><a href="index.html">Dashboard</a></li>
+            <li><a href="addproduct.html">Add Product</a></li>
+            <li><a href="products.html">Products</a></li>
+            <li class="active"><a href="stock.html">Stock In/Out</a></li>
+            <li><a href="billing.html">Billing</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="logout.html">Logout</a></li>
+            <!-- <li><button class="theme-btn" onclick="toggleTheme()">🌙 Dark Mode</button></li> -->
+        </ul>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <h1>Stock In / Out</h1>
+
+        <div class="stock-card">
+            <label>Select Product</label>
+            <select id="productSelect"></select>
+
+            <label>Enter Quantity</label>
+            <input type="number" id="qty" placeholder="Enter quantity">
+
+            <div class="btn-row">
+                <button onclick="stockIn()" class="btn">Stock In</button>
+                <button onclick="stockOut()" class="btn-red">Stock Out</button>
+            </div>
+        </div>
+
+        <h2>Current Stock</h2>
+        <table class="stock-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                </tr>
+            </thead>
+            <tbody id="stockList"></tbody>
+        </table>
+
+    </div>
+
+    <script>
+        let products = JSON.parse(localStorage.getItem("products")) || [];
+
+function loadDropdown() {
+    let select = document.getElementById("productSelect");
+    select.innerHTML = "";
+
+    products.forEach((p, i) => {
+        select.innerHTML += `<option value="${i}">${p.name}</option>`;
+    });
+}
+
+function loadStockTable() {
+    let table = document.getElementById("stockList");
+    table.innerHTML = "";
+
+    products.forEach(p => {
+        table.innerHTML += `
+            <tr>
+                <td>${p.name}</td>
+                <td>${p.category}</td>
+                <td>${p.stock}</td>
+            </tr>
+        `;
+    });
+}
+
+function stockIn() {
+    let index = document.getElementById("productSelect").value;
+    let qty = Number(document.getElementById("qty").value);
+
+    if (qty <= 0) return alert("Enter valid quantity!");
+
+    products[index].stock = Number(products[index].stock) + qty;
+
+    localStorage.setItem("products", JSON.stringify(products));
+    loadStockTable();
+    document.getElementById("qty").value = "";
+
+    alert("Stock Added!");
+}
+
+function stockOut() {
+    let index = document.getElementById("productSelect").value;
+    let qty = Number(document.getElementById("qty").value);
+
+    if (qty <= 0) return alert("Enter valid quantity!");
+
+    if (products[index].stock < qty) return alert("Not enough stock!");
+
+    products[index].stock = Number(products[index].stock) - qty;
+
+    localStorage.setItem("products", JSON.stringify(products));
+    loadStockTable();
+    document.getElementById("qty").value = "";
+
+    alert("Stock Reduced!");
+}
+
+loadDropdown();
+loadStockTable();
+
+
+function toggleTheme() {
+    document.body.classList.toggle("dark-mode");
+
+    // Save mode
+    if (document.body.classList.contains("dark-mode")) {
+        localStorage.setItem("theme", "dark");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    } else {
+        localStorage.setItem("theme", "light");
+        document.querySelector(".theme-btn").textContent = "🌙 Dark Mode";
+    }
+}
+
+// Load saved theme
+window.onload = function() {
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+        document.querySelector(".theme-btn").textContent = "☀️ Light Mode";
+    }
+};
+    </script>
+</body>
+</html>
